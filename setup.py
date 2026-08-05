@@ -61,15 +61,16 @@ class CustomBuildExtCommand(build_ext):
         from Cython.Build import cythonize
         from numpy import get_include
         from multiprocessing import cpu_count
+        num_threads = os.cpu_count() or 1
 
         # Add everything requires for build
         self.swig_opts = None
         self.include_dirs = [get_include()]
-        self.distribution.ext_modules[:] = cythonize(self.distribution.ext_modules, build_dir='build')
+        self.distribution.ext_modules[:] = cythonize(self.distribution.ext_modules, nthreads=num_threads, build_dir='build')
 
         # if not specified via '-j N' option, set compilation using max number of cores
         if self.parallel is None:
-            self.parallel = cpu_count()
+            self.parallel = num_threads
         print( f'Parallel compilation using {self.parallel} threads' )
 
         # Call original build_ext command
