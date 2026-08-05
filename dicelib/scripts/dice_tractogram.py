@@ -41,6 +41,7 @@ def cluster():
         [['--n_dct_coeffs', '-d'], {'type': int, 'default': 12, 'help': desc['n_dct_coeffs']}],
         [['--ret_centroids', '-rc'], {'action': 'store_true', 'help': desc['ret_centroids']}],
         [['--out_labels', '-l'], {'type': str, 'help': desc['out_labels_filename']}],
+        [['--out_medoid_indices', '-mi'], {'type': str, 'help': desc['out_medoid_indices_filename']}],
         [['--chunk_size', '-c'], {'type': int, 'default': 10000, 'help': desc['chunk_size']}],
     ]
     options = setup_parser(summary, args, epilog=notes, add_force=True, add_verbose=True)
@@ -54,6 +55,7 @@ def cluster():
             n_dct_coeffs=options.n_dct_coeffs,
             ret_centroids=options.ret_centroids,
             out_labels_filename=options.out_labels,
+            out_medoid_indices_filename=options.out_medoid_indices,
             chunk_size=options.chunk_size,
             force=options.force,
             verbose=options.verbose

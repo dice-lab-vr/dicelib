@@ -269,7 +269,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
 
 cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
                str metric="AED", int n_points=12, int n_dct_coeffs=12,
-               bool ret_centroids=False, str out_labels_filename=None,
+               bool ret_centroids=False, str out_labels_filename=None, str out_medoid_indices_filename=None,
                int chunk_size=10000, bool force=False, int verbose=3 ):
     """Cluster streamlines in a tractogram with QuickBundles [1].
 
@@ -304,6 +304,9 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
     out_labels_filename : str, optional
         Path to the scalar file (.txt, .npy) that will contain the index of
         the cluster each input streamline belongs to.
+    out_medoid_indices_filename : str, optional
+        Path to the scalar file (.txt, .npy) that will contain the index of
+        the medoid streamline for each cluster.
     chunk_size : int, default=10000
         The number of centroids to keep in memory is dynamically incremented,
         when needed, by chunks of this value.
@@ -344,6 +347,8 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
     ]
     if out_labels_filename is not None:
         files.append(File(name='out_labels_filename', type_='output', path=out_labels_filename, ext=['.txt', '.npy']))
+    if out_medoid_indices_filename is not None:
+        files.append(File(name='out_medoid_indices_filename', type_='output', path=out_medoid_indices_filename, ext=['.txt', '.npy']))
     nums = [
         Num(name='thr', value=thr, min_=0.0, include_min=False),
         Num(name='n_points', value=n_points, min_=2),
@@ -514,7 +519,7 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
                         centroid[j,2] = <double>centroids[c_idx,j,2]
 
                     d = distance.calculate(streamline, centroid, &is_flipped)
-                    if d<closest_streamline_distance[c_idx] or fabs(d-closest_streamline_distance[c_idx]) < 1e-6: #FIXME: remove the second check
+                    if d<closest_streamline_distance[c_idx]:
                         closest_streamline_distance[c_idx] = d
                         medoid_idx[c_idx] = i
                     pbar.update()
@@ -536,6 +541,12 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
             TCK_in.close()
             if c_idx != n_clusters:
                 logger.error( f'Written only {c_idx} streamlines to file (<{n_clusters})' )
+
+            if out_medoid_indices_filename is not None:
+                if out_medoid_indices_filename.endswith('.txt'):
+                    np.savetxt(out_medoid_indices_filename, medoid_idx, fmt='%d')
+                else:
+                    np.save(out_medoid_indices_filename, medoid_idx, allow_pickle=False)
 
     except Exception as e:
         if os.path.isfile( out_tractogram_filename ):
