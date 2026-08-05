@@ -334,7 +334,7 @@ cpdef create_streamline_replicas( float [:,::1] in_str, int n_pts_str, int nRepl
 #     else: #none case
 #         return value
 
-cdef void set_number_of_points(float[:,::1] in_streamline, int in_n_pts, float[:,::1] out_streamline, int out_n_pts, float[:] lengths) noexcept nogil:
+cpdef void set_number_of_points(float[:,::1] in_streamline, int in_n_pts, float[:,::1] out_streamline, int out_n_pts, float[:] lengths) noexcept nogil:
     cdef:
         size_t i, j
         double target_len, ratio, segment_len, total_length, step_size
@@ -375,7 +375,7 @@ cdef void set_number_of_points(float[:,::1] in_streamline, int in_n_pts, float[:
         out_streamline[j, 2] = in_streamline[i-1, 2] + ratio * (in_streamline[i, 2] - in_streamline[i-1, 2])
 
 
-cdef void set_number_of_points_f64(float[:,::1] in_streamline, int in_n_pts, double[:,::1] out_streamline, int out_n_pts, float[:] lengths) noexcept nogil:
+cpdef void set_number_of_points_f64(float[:,::1] in_streamline, int in_n_pts, double[:,::1] out_streamline, int out_n_pts, float[:] lengths) noexcept nogil:
     cdef:
         size_t i, j
         double target_len, ratio, segment_len, total_length, step_size

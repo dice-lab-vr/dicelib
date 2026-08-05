@@ -13,6 +13,7 @@ from scipy.fft import dct
 logger = setup_logger('clustering')
 
 
+@cython.final
 cdef class DistanceMetric:
     """Base class to define new distance metrics; new metrics should inherit from this class.
     All the methods need to be overloaded to account for the specific needs of the metric.
@@ -30,20 +31,21 @@ cdef class DistanceMetric:
         self.n_pts = n_pts
         return
 
-    cdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
-    cdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
     def __dealloc__(self):
         pass
 
 
+@cython.final
 cdef class AverageEuclideanDistance(DistanceMetric):
     """Average Euclidean Distance (AED) between streamlines"""
 
-    cdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -71,7 +73,7 @@ cdef class AverageEuclideanDistance(DistanceMetric):
             return dist_flipped/self.n_pts
 
 
-    cdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -118,10 +120,11 @@ cdef class AverageEuclideanDistance(DistanceMetric):
         return dist_min_all
 
 
+@cython.final
 cdef class AverageSquaredEuclideanDistance(DistanceMetric):
     """Average Squared Euclidean Distance (ASED) between streamlines."""
 
-    cdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -138,7 +141,7 @@ cdef class AverageSquaredEuclideanDistance(DistanceMetric):
             return dist_flipped/self.n_pts
 
 
-    cdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -192,7 +195,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
         self.n_dct = n_dct
         return
 
-    cdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j
@@ -213,7 +216,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
             return dist_flipped/self.n_pts
 
 
-    cdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
