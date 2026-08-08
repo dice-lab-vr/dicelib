@@ -13,7 +13,6 @@ from scipy.fft import dct
 logger = setup_logger('clustering')
 
 
-@cython.final
 cdef class DistanceMetric:
     """Base class to define new distance metrics; new metrics should inherit from this class.
     All the methods need to be overloaded to account for the specific needs of the metric.
@@ -31,21 +30,20 @@ cdef class DistanceMetric:
         self.n_pts = n_pts
         return
 
-    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
-    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
     def __dealloc__(self):
         pass
 
 
-@cython.final
 cdef class AverageEuclideanDistance(DistanceMetric):
     """Average Euclidean Distance (AED) between streamlines"""
 
-    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -66,14 +64,12 @@ cdef class AverageEuclideanDistance(DistanceMetric):
 
         # Only update if we actually found a new minimum
         if dist_direct <= dist_flipped:
-            out_flipped[0] = 0
-            return dist_direct/self.n_pts
+            return dist_direct/self.n_pts, 0
         else:
-            out_flipped[0] = 1
-            return dist_flipped/self.n_pts
+            return dist_flipped/self.n_pts, 1
 
 
-    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -115,16 +111,13 @@ cdef class AverageEuclideanDistance(DistanceMetric):
                     flipped = 1
                     label = i
 
-        out_label[0] = label
-        out_flipped[0] = flipped
-        return dist_min_all
+        return dist_min_all, label, flipped
 
 
-@cython.final
 cdef class AverageSquaredEuclideanDistance(DistanceMetric):
     """Average Squared Euclidean Distance (ASED) between streamlines."""
 
-    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -134,14 +127,12 @@ cdef class AverageSquaredEuclideanDistance(DistanceMetric):
             k = self.n_pts-j-1
             dist_flipped += (f[k,0]-g[j,0])*(f[k,0]-g[j,0]) + (f[k,1]-g[j,1])*(f[k,1]-g[j,1]) + (f[k,2]-g[j,2])*(f[k,2]-g[j,2])
         if dist_direct <= dist_flipped:
-            out_flipped[0] = 0
-            return dist_direct/self.n_pts
+            return dist_direct/self.n_pts, 0
         else:
-            out_flipped[0] = 1
-            return dist_flipped/self.n_pts
+            return dist_flipped/self.n_pts, 1
 
 
-    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -178,9 +169,7 @@ cdef class AverageSquaredEuclideanDistance(DistanceMetric):
                     flipped = 1
                     label = i
 
-        out_label[0] = label
-        out_flipped[0] = flipped
-        return dist_min_all
+        return dist_min_all, label, flipped
 
 
 cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
@@ -195,7 +184,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
         self.n_dct = n_dct
         return
 
-    cpdef double calculate(self, double[:,::1] f, double[:,::1] g, int* out_flipped) nogil:
+    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j
@@ -209,14 +198,12 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
         dist_direct  = tmp1+tmp2
         dist_flipped = tmp1+tmp3
         if dist_direct <= dist_flipped:
-            out_flipped[0] = 0
-            return dist_direct/self.n_pts
+            return dist_direct/self.n_pts, 0
         else:
-            out_flipped[0] = 1
-            return dist_flipped/self.n_pts
+            return dist_flipped/self.n_pts, 1
 
 
-    cpdef double closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr, int* out_label, int* out_flipped) nogil:
+    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -265,9 +252,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
                     flipped = 1
                     label = i
 
-        out_label[0] = label
-        out_flipped[0] = flipped
-        return dist_min_all
+        return dist_min_all, label, flipped
 
 
 cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
@@ -432,7 +417,7 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
                     set_number_of_points_f64(TCK_in.streamline, TCK_in.n_pts, streamline_res, n_pts, lengths)
                     np.dot( dct_M, streamline_res, out=np.asarray(streamline) )
 
-                dist_min_all = distance.closest_centroid(streamline, centroids, n_clusters, thr, &c_idx, &is_flipped)
+                dist_min_all, c_idx, is_flipped = distance.closest_centroid(streamline, centroids, n_clusters, thr)
                 labels[i] = c_idx
 
                 # Update centroids data structure to account for the new streamline
@@ -521,7 +506,7 @@ cpdef cluster( str tractogram_filename, float thr, str out_tractogram_filename,
                         centroid[j,1] = <double>centroids[c_idx,j,1]
                         centroid[j,2] = <double>centroids[c_idx,j,2]
 
-                    d = distance.calculate(streamline, centroid, &is_flipped)
+                    d, is_flipped = distance.calculate(streamline, centroid)
                     if d<closest_streamline_distance[c_idx]:
                         closest_streamline_distance[c_idx] = d
                         medoid_idx[c_idx] = i

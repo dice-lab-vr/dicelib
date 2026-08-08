@@ -33,6 +33,7 @@ def get_extensions(extra_compile_args, extra_link_args):
     clustering = Extension(
         name=f'{package_name}.clustering',
         sources=[f'{package_name}/clustering.pyx'],
+        include_dirs=[get_include()],
         extra_compile_args=['-w', '-std=c++11', '-g0', '-O3', '-march=native'],
         language='c++',
     )
@@ -120,5 +121,10 @@ setup(
         'build_ext': CustomBuildExtCommand,
         'clean': CleanCommand
     },
-    ext_modules=get_extensions(OPENMP_compile_args, OPENMP_link_args)
+    ext_modules=get_extensions(OPENMP_compile_args, OPENMP_link_args),
+    packages=[package_name],
+    package_data={
+        package_name: ['*.pxd', 'include/*.h', 'include/*.hpp'],
+    },
+    include_package_data=True,
 )
