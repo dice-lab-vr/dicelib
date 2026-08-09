@@ -30,10 +30,10 @@ cdef class DistanceMetric:
         self.n_pts = n_pts
         return
 
-    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
+    cdef (double, int) calculate(self, const double[:,::1] f, const double[:,::1] g) noexcept nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
-    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
+    cdef (double, int, int) closest_centroid(self,  const double[:,::1] streamline, const float[:,:,::1] centroids, int n_clusters, float thr) noexcept nogil:
         raise NotImplementedError("Subclasses must implement this function")
 
     def __dealloc__(self):
@@ -43,7 +43,7 @@ cdef class DistanceMetric:
 cdef class AverageEuclideanDistance(DistanceMetric):
     """Average Euclidean Distance (AED) between streamlines"""
 
-    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
+    cdef (double, int) calculate(self, const double[:,::1] f, const double[:,::1] g) noexcept nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -69,7 +69,7 @@ cdef class AverageEuclideanDistance(DistanceMetric):
             return dist_flipped/self.n_pts, 1
 
 
-    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
+    cdef (double, int, int) closest_centroid(self,  const double[:,::1] streamline, const float[:,:,::1] centroids, int n_clusters, float thr) noexcept nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -117,7 +117,7 @@ cdef class AverageEuclideanDistance(DistanceMetric):
 cdef class AverageSquaredEuclideanDistance(DistanceMetric):
     """Average Squared Euclidean Distance (ASED) between streamlines."""
 
-    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
+    cdef (double, int) calculate(self, const double[:,::1] f, const double[:,::1] g) noexcept nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j, k
@@ -132,7 +132,7 @@ cdef class AverageSquaredEuclideanDistance(DistanceMetric):
             return dist_flipped/self.n_pts, 1
 
 
-    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
+    cdef (double, int, int) closest_centroid(self, const double[:,::1] streamline, const float[:,:,::1] centroids, int n_clusters, float thr) noexcept nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
@@ -184,7 +184,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
         self.n_dct = n_dct
         return
 
-    cdef (double, int) calculate(self, double[:,::1] f, double[:,::1] g) nogil:
+    cdef (double, int) calculate(self, const double[:,::1] f, const double[:,::1] g) noexcept nogil:
         """Calculate the distance between two streamlines"""
         cdef:
             size_t j
@@ -203,7 +203,7 @@ cdef class AverageSquaredEuclideanDistanceDCT(DistanceMetric):
             return dist_flipped/self.n_pts, 1
 
 
-    cdef (double, int, int) closest_centroid(self, double[:,::1] streamline, float[:,:,::1] centroids, int n_clusters, float thr) nogil:
+    cdef (double, int, int) closest_centroid(self, const double[:,::1] streamline, const float[:,:,::1] centroids, int n_clusters, float thr) noexcept nogil:
         """Calculate the distance between a streamline and a set of centroids"""
         cdef:
             size_t i, j, k
