@@ -1,6 +1,13 @@
 # Change Log
 ### All notable changes to `DICElib` will be documented in this file.
 
+## `v1.4.0`<br>_2026-12-03_
+### 🛠️Changed
+- Improve the computation of replics displacement for the blurred streamlines representation
+
+---
+---
+
 ## `v1.3.1`<br>_2026-07-02_
 ### 🐛Fixed
 - Coherence computation to match MRtrix3 SH basis definition (avoiding DIPY dependency)
