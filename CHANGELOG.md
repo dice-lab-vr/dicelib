@@ -3,7 +3,7 @@
 
 ## `v1.4.0`<br>_2026-12-03_
 ### 🛠️Changed
-- Improve the computation of replics displacement for the blurred streamlines representation
+- Improve the computation of replicas displacement for the blurred streamlines representation
 
 ---
 ---
