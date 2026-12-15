@@ -21,7 +21,7 @@ cdef extern from "streamline_utils.hpp":
 
 cdef extern from "streamline_utils.hpp":
     void create_replicas_streamline(
-        float* fiber, unsigned int pts, float* fiber_out, float* pts_replica, int nReplicas, double* ptrBlurRho, double* ptrBlurAngle, double* ptrBlurWeights, bool doApplyBlur
+        float* fiber, int pts, float* fiber_out, int* pts_replica, int nReplicas, double* ptrBlurRho, double* ptrBlurAngle, double* ptrBlurWeights, bool doApplyBlur
     ) nogil
 
 
@@ -286,7 +286,7 @@ cpdef create_streamline_replicas( float [:,::1] in_str, int n_pts_str, int nRepl
     """
 
     cdef float [::1] str_replicas = np.ascontiguousarray(np.zeros( (nReplicas*n_pts_str*3), dtype=np.float32 ))
-    cdef float [::1] n_pt_replicas = np.ascontiguousarray(np.zeros( (nReplicas), dtype=np.float32 ))
+    cdef int [::1] n_pt_replicas = np.ascontiguousarray(np.zeros( (nReplicas), dtype=np.int32 ))
 
     create_replicas_streamline( &in_str[0,0], n_pts_str, &str_replicas[0], &n_pt_replicas[0], nReplicas, &blurRho[0], &blurAngle[0], &blurWeights[0], blurApply )
     str_replicas_reshape = np.reshape( str_replicas[:nReplicas*n_pts_str*3].copy(), (nReplicas, n_pts_str, 3) ).astype(np.float32)
