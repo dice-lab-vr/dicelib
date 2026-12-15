@@ -6,7 +6,7 @@
 #include "Vector.h"
 #include <vector>
 #include <iterator>
-
+#include <cstring>
 
 // =========================
 // Function called by CYTHON
