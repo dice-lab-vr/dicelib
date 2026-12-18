@@ -7,8 +7,9 @@ from time import time
 import numpy as np
 cimport numpy as np
 from dicelib.tractogram cimport LazyTractogram
-from libc.math cimport sqrtf, fabs
+from libc.math cimport sqrt
 from scipy.fft import dct
+from libc.stdlib cimport abort
 
 logger = setup_logger('clustering')
 
@@ -31,10 +32,19 @@ cdef class DistanceMetric:
         return
 
     cdef (double, int) calculate(self, const double[:,::1] f, const double[:,::1] g) noexcept nogil:
-        raise NotImplementedError("Subclasses must implement this function")
+        abort()
 
     cdef (double, int, int) closest_centroid(self,  const double[:,::1] streamline, const float[:,:,::1] centroids, int n_clusters, float thr) noexcept nogil:
-        raise NotImplementedError("Subclasses must implement this function")
+        abort()
+
+    def calculate_py(self, f, g):
+        """Python-callable wrapper around calculate(), e.g. for testing."""
+        cdef double[:,::1] f_view = f
+        cdef double[:,::1] g_view = g
+        cdef double dist
+        cdef int flipped
+        dist, flipped = self.calculate(f_view, g_view)
+        return dist, flipped
 
     def __dealloc__(self):
         pass
@@ -54,15 +64,15 @@ cdef class AverageEuclideanDistance(DistanceMetric):
             dx = f[j,0] - g[j,0]
             dy = f[j,1] - g[j,1]
             dz = f[j,2] - g[j,2]
-            dist_direct += sqrtf( dx*dx + dy*dy + dz*dz )
+            dist_direct += sqrt( dx*dx + dy*dy + dz*dz )
 
             k = self.n_pts-j-1
             dx = f[k,0] - g[j,0]
             dy = f[k,1] - g[j,1]
             dz = f[k,2] - g[j,2]
-            dist_flipped += sqrtf( dx*dx + dy*dy + dz*dz )
+            dist_flipped += sqrt( dx*dx + dy*dy + dz*dz )
 
-        # Only update if we actually found a new minimum
+        # Return whichever orientation (direct or flipped) gives the shorter mean distance
         if dist_direct <= dist_flipped:
             return dist_direct/self.n_pts, 0
         else:
@@ -85,13 +95,13 @@ cdef class AverageEuclideanDistance(DistanceMetric):
                 dx = streamline[j,0] - <double>centroids[i,j,0]
                 dy = streamline[j,1] - <double>centroids[i,j,1]
                 dz = streamline[j,2] - <double>centroids[i,j,2]
-                dist_direct += sqrtf( dx*dx + dy*dy + dz*dz )
+                dist_direct += sqrt( dx*dx + dy*dy + dz*dz )
 
                 k = self.n_pts-j-1
                 dx = streamline[k,0] - <double>centroids[i,j,0]
                 dy = streamline[k,1] - <double>centroids[i,j,1]
                 dz = streamline[k,2] - <double>centroids[i,j,2]
-                dist_flipped += sqrtf( dx*dx + dy*dy + dz*dz )
+                dist_flipped += sqrt( dx*dx + dy*dy + dz*dz )
 
                 # if both direct and flipped distances are already worse
                 # than best found distance, no need to continue computing
